@@ -15,6 +15,8 @@ A full-stack **Neo-Brutalist** specialty café ordering & business intelligence 
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-6944A5?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
+**Live Demo:** [Cup Theory — Good Coffee. Better Mood.](https://cafe-theory-api.onrender.com/)
+
 [Features](#-features) • [Screenshots](#-screenshots) • [Quick Start](#-quick-start) • [Demo Credentials](#-demo-access) • [Architecture](#-architecture) • [Scripts](#-available-scripts)
 
 </div>
