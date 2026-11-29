@@ -2,13 +2,13 @@
 
 ## Architecture Overview
 
-- **Frontend (Vercel):** React 19 + Vite SPA (`client/`), built to `client/dist/`
-- **Backend (Render):** Express 5 REST API (`server/`), compiled to `server/dist/`
-- **Database (Neon):** Neon PostgreSQL (`neondb`, connection pooling enabled) via Prisma ORM (`prisma/schema.prisma`)
+Cup Theory deploys as a **single Render Web Service** serving both the React + Vite frontend (`client/dist`) and the Express 5 REST API (`/api/*`), backed by **Neon PostgreSQL** (`neondb`) via Prisma ORM.
+
+Live URL: `https://cafe-theory-api.onrender.com`
 
 ---
 
-## 1. Backend Deployment (Render)
+## Render Web Service Settings
 
 Configured in [render.yaml](file:///c:/Users/Ashu/OneDrive/Documents/GitHub/Cafe%20Theory/render.yaml):
 
@@ -16,7 +16,7 @@ Configured in [render.yaml](file:///c:/Users/Ashu/OneDrive/Documents/GitHub/Cafe
 |---|---|
 | **Root Directory** | `.` (repository root) |
 | **Runtime** | Node |
-| **Build Command** | `npm install --include=dev && npm --prefix server install --include=dev && npx prisma generate && npm run build:server` |
+| **Build Command** | `npm install --include=dev && npm --prefix server install --include=dev && npx prisma generate && npm run build` |
 | **Start Command** | `npx prisma migrate deploy && npm --prefix server start` |
 | **Health Check Path** | `/health` |
 
@@ -28,38 +28,21 @@ Configured in [render.yaml](file:///c:/Users/Ashu/OneDrive/Documents/GitHub/Cafe
 | `DATABASE_URL` | Your Neon PostgreSQL connection string (`?sslmode=require`) |
 | `JWT_SECRET` | Strong random secret (auto-generated via `render.yaml` or set manually) |
 | `JWT_EXPIRES_IN` | `7d` |
-| `CLIENT_URL` | Your Vercel frontend URL (e.g. `https://cup-theory.vercel.app`) |
+| `CLIENT_URL` | `https://cafe-theory-api.onrender.com` |
 
 > `DIRECT_URL` is **not required** — `npx prisma migrate deploy` works directly with your Neon `DATABASE_URL`.
 
 ---
 
-## 2. Frontend Deployment (Vercel)
+## How Routing & Auth Work in Production
 
-Configured in [client/vercel.json](file:///c:/Users/Ashu/OneDrive/Documents/GitHub/Cafe%20Theory/client/vercel.json):
-
-| Setting | Value |
-|---|---|
-| **Root Directory** | `client` |
-| **Framework Preset** | `Vite` |
-| **Build Command** | `npm run build` |
-| **Output Directory** | `dist` |
-
-### Before Deploying to Vercel
-
-1. Deploy the backend on Render first and copy its public URL (e.g. `https://cup-theory-api.onrender.com`).
-2. Replace `https://YOUR-RENDER-SERVICE.onrender.com` in `client/vercel.json` with your actual Render service URL.
-3. Deploy `client/` on Vercel.
-4. Set `CLIENT_URL` in Render to your Vercel URL (e.g. `https://cup-theory.vercel.app`) so CORS allows your frontend.
-
-### How Routing & Auth Cookies Work
-
-- Relative `/api/:path*` requests from `client/src/services/api.ts` and `adminApi.ts` are proxied by Vercel to your Render backend, preserving `credentials: 'include'` and `httpOnly` auth cookies.
-- All React Router routes (`/`, `/explore`, `/orders`, `/admin`, `/admin/login`, etc.) fall back to `/index.html` on browser refresh.
+- Express serves static assets from `client/dist/` and falls back non-API `GET` routes (`/`, `/explore`, `/orders`, `/admin`, `/admin/login`, etc.) to `client/dist/index.html`.
+- `/api/*` routes are registered before the static/SPA fallback, and unknown `/api/*` endpoints return JSON `404`.
+- All frontend API calls use relative `/api/...` paths with `credentials: 'include'`, keeping requests and `httpOnly` auth cookies same-origin on `https://cafe-theory-api.onrender.com`.
 
 ---
 
-## 3. Local Development
+## Local Development
 
 ```bash
 # 1. Install dependencies (root + client + server)

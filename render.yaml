@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     rootDir: .
-    buildCommand: npm install --include=dev && npm --prefix server install --include=dev && npx prisma generate && npm run build:server
+    buildCommand: npm install --include=dev && npm --prefix server install --include=dev && npx prisma generate && npm run build
     startCommand: npx prisma migrate deploy && npm --prefix server start
     healthCheckPath: /health
     envVars:
@@ -17,4 +17,4 @@ services:
       - key: JWT_EXPIRES_IN
         value: 7d
       - key: CLIENT_URL
-        sync: false
+        value: https://cafe-theory-api.onrender.com

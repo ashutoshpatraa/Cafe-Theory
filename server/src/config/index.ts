@@ -12,10 +12,16 @@ if (!jwtSecret) {
 }
 
 const rawClientUrls = process.env.CLIENT_URL || 'http://localhost:5173';
-const allowedOrigins = rawClientUrls
-  .split(',')
-  .map((url) => url.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+const allowedOrigins = Array.from(
+  new Set(
+    [
+      ...rawClientUrls.split(','),
+      process.env.RENDER_EXTERNAL_URL || '',
+    ]
+      .map((url) => url.trim().replace(/\/+$/, ''))
+      .filter(Boolean)
+  )
+);
 
 export const config = {
   nodeEnv,

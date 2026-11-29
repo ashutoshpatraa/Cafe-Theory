@@ -1,4 +1,6 @@
-import express, { Request, Response } from 'express';
+import fs from 'fs';
+import path from 'path';
+import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { config } from './config';
@@ -53,9 +55,29 @@ function healthHandler(_req: Request, res: Response): void {
   res.json({ status: 'ok', service: 'cup-theory-api', timestamp: new Date().toISOString() });
 }
 
-// Health check endpoints (root /health for Render + /api/health for Vite proxy/API clients)
+// Health check endpoints
 app.get('/health', healthHandler);
 app.get('/api/health', healthHandler);
+
+// Unknown /api/* routes must return JSON 404, never index.html
+app.use('/api', (_req: Request, res: Response) => {
+  res.status(404).json({ success: false, message: 'API route not found' });
+});
+
+// Serve built React + Vite frontend from client/dist
+const clientDistPath = path.resolve(__dirname, '../../client/dist');
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+
+  // SPA fallback for React Router routes (/, /explore, /admin, etc.)
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api') && req.path !== '/health') {
+      res.sendFile(path.join(clientDistPath, 'index.html'));
+      return;
+    }
+    next();
+  });
+}
 
 // Centralized error handler
 app.use(errorHandler);
