@@ -70,8 +70,15 @@ if (fs.existsSync(clientDistPath)) {
   app.use(express.static(clientDistPath));
 
   // SPA fallback for React Router routes (/, /explore, /admin, etc.)
+  // Never intercept /api, /health, /assets/*, or requests for static file extensions
   app.use((req: Request, res: Response, next: NextFunction) => {
-    if (req.method === 'GET' && !req.path.startsWith('/api') && req.path !== '/health') {
+    if (
+      req.method === 'GET' &&
+      !req.path.startsWith('/api') &&
+      req.path !== '/health' &&
+      !req.path.startsWith('/assets/') &&
+      !path.extname(req.path)
+    ) {
       res.sendFile(path.join(clientDistPath, 'index.html'));
       return;
     }
