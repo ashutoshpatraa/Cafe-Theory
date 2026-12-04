@@ -32,7 +32,9 @@ app.use(
         callback(null, true);
         return;
       }
-      callback(new Error(`Origin ${origin} not allowed by CORS`));
+      // Omit CORS headers instead of throwing: same-origin requests proxied through
+      // the Vercel /api rewrite still succeed, while cross-origin browsers are blocked.
+      callback(null, false);
     },
     credentials: true,
   })
